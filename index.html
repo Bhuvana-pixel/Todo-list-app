@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Konjo To-Do List 💖</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #fff8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h2 {
+      color: #ff6f61;
+      margin-bottom: 10px;
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    input {
+      width: 200px;
+      background-color: #fff;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background-color: #ff6f61;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #ff3b2e;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+      width: 300px;
+    }
+
+    li {
+      background-color: #fff;
+      border: 1px solid #eee;
+      padding: 10px 15px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: 0.3s;
+    }
+
+    li:hover {
+      background-color: #fdf0e7;
+    }
+
+    .delete-btn {
+      background-color: transparent;
+      border: none;
+      color: #ff6f61;
+      font-size: 18px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h2>My Cute To-Do List 📝</h2>
+  <div>
+    <input type="text" id="todoInput" placeholder="Type a task..." />
+    <button onclick="addTodo()">Add</button>
+  </div>
+
+  <ul id="todoList"></ul>
+
+  <script>
+    async function addTodo() {
+      const input = document.getElementById('todoInput');
+      const task = input.value.trim();
+
+      if (task === "") {
+        alert("Please enter a task!");
+        return;
+      }
+
+      const res = await fetch('/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ task })
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        const li = document.createElement('li');
+        li.textContent = task;
+
+        const btn = document.createElement('button');
+        btn.innerHTML = '❌';
+        btn.className = 'delete-btn';
+        btn.onclick = () => li.remove();
+
+        li.appendChild(btn);
+        document.getElementById('todoList').appendChild(li);
+        input.value = "";
+      } else {
+        alert("Failed to add task.");
+      }
+    }
+  </script>
+</body>
+</html>
